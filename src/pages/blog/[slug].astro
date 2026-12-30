@@ -1,0 +1,102 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Toc from "../../components/Toc.astro";
+import Comments from "../../components/Comments.astro";
+import { siteConfig } from "../../site.config";
+import {
+  buildTocTree,
+  countWords,
+  estimateReadingTime,
+  formatDate,
+  getPostUrl,
+  getPublishedPosts,
+  getTagUrl,
+  type BlogPost,
+} from "../../utils/blog";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  // posts 按日期降序排列：index + 1 是更早的（上一篇），index - 1 是更新的（下一篇）
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      olderPost: posts[index + 1] ?? null,
+      newerPost: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+  olderPost: BlogPost | null;
+  newerPost: BlogPost | null;
+}
+
+const { post, olderPost, newerPost } = Astro.props;
+const { Content, headings } = await render(post);
+const words = countWords(post.body ?? "");
+const readingTime = estimateReadingTime(words);
+const tocItems = buildTocTree(headings);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  bodyClass="post"
+  ogType="article"
+  publishedTime={post.data.date}
+>
+  <article class="post-single" data-pagefind-body>
+    <header class="post-header">
+      <nav class="breadcrumbs" aria-label="面包屑" data-pagefind-ignore>
+        <a href="/">主页</a>
+        <span>»</span>
+        <a href="/blog/">博客</a>
+      </nav>
+      <h1 class="post-title" data-pagefind-meta="title">{post.data.title}</h1>
+      <div class="post-meta" data-pagefind-ignore>
+        <span>{formatDate(post.data.date)}</span>
+        <span>{readingTime} 分钟</span>
+        <span>{words} 字</span>
+        {siteConfig.author && <span>{siteConfig.author}</span>}
+      </div>
+    </header>
+
+    <Toc items={tocItems} />
+
+    <div class="post-content">
+      <Content />
+    </div>
+
+    {post.data.tags.length > 0 && (
+      <footer class="post-footer" data-pagefind-ignore>
+        <ul class="post-tags">
+          {post.data.tags.map((tag) => (
+            <li><a href={getTagUrl(tag)}>{tag}</a></li>
+          ))}
+        </ul>
+      </footer>
+    )}
+
+    {(olderPost || newerPost) && (
+      <nav class="paginav" aria-label="相邻文章" data-pagefind-ignore>
+        {olderPost && (
+          <a href={getPostUrl(olderPost.id)}>
+            <span class="muted">« 上一篇</span>
+            <span class="paginav-title">{olderPost.data.title}</span>
+          </a>
+        )}
+        {newerPost && (
+          <a class="next" href={getPostUrl(newerPost.id)}>
+            <span class="muted">下一篇 »</span>
+            <span class="paginav-title">{newerPost.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+
+    <Comments />
+  </article>
+</BaseLayout>

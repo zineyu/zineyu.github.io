@@ -1,0 +1,32 @@
+---
+import type { TocItem } from "../utils/blog";
+
+interface Props {
+  items: TocItem[];
+}
+
+const { items } = Astro.props;
+const totalCount = items.reduce((acc, item) => acc + 1 + item.children.length, 0);
+---
+
+{totalCount > 1 && (
+  <details class="toc" data-pagefind-ignore>
+    <summary>目录</summary>
+    <ul class="toc-list">
+      {items.map((header) => (
+        <li class={`toc-item toc-level-${header.depth}`}>
+          <a href={`#${header.slug}`}>{header.text}</a>
+          {header.children.length > 0 && (
+            <ul class="toc-list">
+              {header.children.map((child) => (
+                <li class={`toc-item toc-level-${child.depth}`}>
+                  <a href={`#${child.slug}`}>{child.text}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </details>
+)}

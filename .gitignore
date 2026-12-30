@@ -1,5 +1,7 @@
-# 构建产物
-public/
+# 构建产物与依赖
+dist/
+node_modules/
+.astro/
 
 # devenv / direnv
 .devenv*

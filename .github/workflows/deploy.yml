@@ -21,12 +21,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      # 官方 action：用固定版本的 Zola docker 镜像构建，并上传 Pages artifact
-      - name: Build Zola site
-        uses: getzola/github-pages@066755243e69f508fd1a74739fbf1a65f656c790
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          zola_version: v0.23.6
-          check_links: "true"
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check types and templates
+        run: pnpm check
+
+      - name: Build Astro site
+        run: pnpm build
+
+      - name: Build Pagefind search index
+        run: pnpm dlx pagefind --site dist
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
 
   deploy:
     needs: build

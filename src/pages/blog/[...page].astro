@@ -1,0 +1,29 @@
+---
+import type { GetStaticPathsOptions, Page } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostList from "../../components/PostList.astro";
+import Pagination from "../../components/Pagination.astro";
+import { siteConfig } from "../../site.config";
+import { getPublishedPosts, type BlogPost } from "../../utils/blog";
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = await getPublishedPosts();
+  return paginate(posts, { pageSize: siteConfig.postsPerPage });
+}
+
+interface Props {
+  page: Page<BlogPost>;
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout title="博客" description="我的blog或者随笔" bodyClass="list" ogType="website">
+  <header class="page-header">
+    <h1>博客</h1>
+    <p>我的blog或者随笔</p>
+  </header>
+
+  <PostList posts={page.data} />
+  <Pagination page={page} />
+</BaseLayout>

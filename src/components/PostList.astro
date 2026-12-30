@@ -1,0 +1,42 @@
+---
+import {
+  countWords,
+  estimateReadingTime,
+  formatDate,
+  getPostUrl,
+  type BlogPost,
+} from "../utils/blog";
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{posts.length === 0 ? (
+  <p class="empty">还没有文章。</p>
+) : (
+  posts.map((post) => {
+    const words = countWords(post.body ?? "");
+    const readingTime = estimateReadingTime(words);
+    const excerpt = post.data.description.slice(0, 150);
+
+    return (
+      <article class="post-entry">
+        <header class="entry-header">
+          <h2>{post.data.title}</h2>
+        </header>
+        <div class="entry-content">
+          <p>{excerpt}</p>
+        </div>
+        <footer class="entry-footer">
+          <span>{formatDate(post.data.date)}</span>
+          <span>{readingTime} 分钟</span>
+          <span>{words} 字</span>
+        </footer>
+        <a class="entry-link" aria-label={post.data.title} href={getPostUrl(post.id)}></a>
+      </article>
+    );
+  })
+)}

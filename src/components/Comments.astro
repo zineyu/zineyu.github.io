@@ -1,0 +1,25 @@
+---
+import { siteConfig } from "../site.config";
+
+const { giscus, lang } = siteConfig;
+const giscusLang = lang === "zh" ? "zh-CN" : lang;
+const enabled = Boolean(giscus.repo && giscus.repoId && giscus.categoryId);
+---
+
+{enabled && (
+  <section class="comments" aria-label="评论" data-pagefind-ignore>
+    <h2 class="comments-title">评论</h2>
+    <div
+      class="giscus"
+      data-repo={giscus.repo}
+      data-repo-id={giscus.repoId}
+      data-category={giscus.category}
+      data-category-id={giscus.categoryId}
+      data-mapping={giscus.mapping}
+      data-lang={giscusLang}
+      data-theme="preferred_color_scheme"
+    >
+      <p class="muted">评论加载中…（需要能访问 GitHub）</p>
+    </div>
+  </section>
+)}

@@ -1,38 +1,41 @@
-# 常用任务：just <recipe>；不带参数默认本地预览
+# 常用任务：just <recipe>；不带参数默认本地开发
 default: serve
 
-# 本地预览（含草稿），热重载
+# 本地开发预览（含草稿），热重载
 serve:
-    zola serve --drafts
+    pnpm dev
 
-# 构建到 public/
+# 构建静态站点并生成 Pagefind 搜索索引到 dist/
 build:
-    zola build
+    pnpm build && pagefind --site dist
 
-# 检查内部链接、锚点与外部链接
+# 构建后本地预览（含站内搜索）
+preview: build
+    pnpm preview
+
+# 类型与模板检查
 check:
-    zola check
+    pnpm check
 
-# 构建前先检查，等价于 CI 的行为
+# 检查 + 构建 + 搜索索引，等价于 CI 的行为
 ci: check build
 
 # 新建一篇文章：just new my-post-title
 new slug:
     #!/usr/bin/env bash
     set -euo pipefail
-    file="content/blog/$(date +%Y-%m-%d)-{{ slug }}.md"
+    file="src/content/blog/$(date +%Y-%m-%d)-{{ slug }}.md"
     if [ -e "$file" ]; then
         echo "已存在: $file" >&2
         exit 1
     fi
     cat > "$file" <<EOF
-    +++
-    title = ""
-    description = ""
-    date = $(date +%Y-%m-%d)
-    [taxonomies]
-    tags = []
-    +++
+    ---
+    title: ""
+    description: ""
+    date: $(date +%Y-%m-%d)
+    tags: []
+    ---
 
     <!-- more -->
     EOF
